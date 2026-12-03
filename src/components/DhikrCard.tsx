@@ -83,44 +83,30 @@ export function DhikrCard({ dhikr, index }: Props) {
       )}
 
       <div className="flex items-center gap-3">
-        {/* Counter button */}
+        {/* Ring counter */}
         <button
           onClick={increment}
           disabled={isComplete}
-          className={`no-select relative flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl transition-all active:scale-90 ${
-            isComplete
-              ? 'bg-success-500 text-white'
-              : flash
-                ? 'bg-primary-500 text-white animate-pop'
-                : 'bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-md shadow-primary-500/30'
-          }`}
+          aria-label={`عدّاد ${current} من ${dhikr.count}`}
+          className={`no-select relative flex h-[88px] w-[88px] shrink-0 items-center justify-center rounded-full transition-all active:scale-90 ${flash ? 'animate-pop' : ''}`}
         >
-          {isComplete ? (
-            <Check size={26} strokeWidth={3} />
-          ) : (
-            <>
-              <span className="text-2xl font-bold leading-none">{current}</span>
-              <span className="text-[10px] opacity-80">/ {dhikr.count}</span>
-            </>
-          )}
+          <svg viewBox="0 0 88 88" className="absolute inset-0 -rotate-90" aria-hidden>
+            <circle cx="44" cy="44" r="38" fill="none" stroke="#d1a53d" strokeOpacity=".22" strokeWidth="5" />
+            <circle cx="44" cy="44" r="38" fill="none" stroke={isComplete ? '#16a34a' : '#d1a53d'} strokeWidth="5" strokeLinecap="round"
+              strokeDasharray={2 * Math.PI * 38} strokeDashoffset={2 * Math.PI * 38 * (1 - progress / 100)} style={{ transition: 'stroke-dashoffset .3s ease' }} />
+          </svg>
+          <span className={`flex h-[66px] w-[66px] flex-col items-center justify-center rounded-full text-white shadow-lg ${isComplete ? 'bg-success-500' : 'bg-gradient-to-br from-primary-500 to-primary-800 shadow-primary-700/40'}`}>
+            {isComplete ? <Check size={28} strokeWidth={3} /> : (<>
+              <span className="text-2xl font-extrabold leading-none">{current}</span>
+              <span dir="ltr" className="text-[10px] opacity-80">/ {dhikr.count}</span>
+            </>)}
+          </span>
         </button>
 
-        {/* Info */}
         <div className="flex-1">
-          <p className="text-xs text-gray-400 dark:text-gray-500">
-            التكرار: {dhikr.count} مرة
-          </p>
-          {dhikr.source && (
-            <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">المصدر: {dhikr.source}</p>
-          )}
-          {isHighCount && !isComplete && (
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-              <div
-                className="h-full rounded-full bg-primary-400 transition-all duration-200"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          )}
+          <p className="text-xs text-gray-400 dark:text-gray-500">التكرار: {dhikr.count} مرة</p>
+          {dhikr.source && <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">المصدر: {dhikr.source}</p>}
+          {!isComplete && <p className="mt-1 text-[11px] text-gold-500">اضغط الدائرة للعدّ</p>}
         </div>
 
         {/* Reset */}

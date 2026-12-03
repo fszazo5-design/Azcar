@@ -33,11 +33,10 @@ function StoryReader({ id, onBack }: { id: string; onBack: () => void }) {
       {error && <div className="card flex items-center gap-2 text-sm text-warning-700 dark:text-warning-300"><WifiOff size={18} /> تحتاج إلى الإنترنت لقراءة هذه القصة.</div>}
       {story && (
         <article>
-          <h2 className="mb-1 text-2xl font-extrabold text-primary-800 dark:text-primary-100">{story.title}</h2>
-          <p className="mb-5 text-xs text-gray-400">{story.sub}</p>
+          <header className="page-hero mb-5 text-center"><div className="relative z-10"><span className="mx-auto mb-2 block h-px w-24 bg-gradient-to-r from-transparent via-gold-300 to-transparent" /><h2 className="gold-text text-3xl font-extrabold leading-snug">{story.title}</h2><p className="mt-1 text-xs text-primary-100">{story.sub}</p><span className="mx-auto mt-2 block h-px w-24 bg-gradient-to-r from-transparent via-gold-300 to-transparent" /></div></header>
           <div className="space-y-4" style={{ fontSize: size }}>
             {story.paragraphs.map((p, i) => p.kind === 'ayah'
-              ? <p key={i} className="font-quran rounded-2xl bg-gold-50 p-4 leading-[2.2] text-primary-900 dark:bg-white/5 dark:text-gold-100">{p.body}</p>
+              ? <p key={i} className="font-quran rounded-2xl border border-gold-300/50 border-s-4 border-s-gold-400 bg-gold-50 p-4 leading-[2.3] text-primary-900 dark:bg-white/5 dark:text-gold-100">{p.body}</p>
               : <p key={i} className="leading-[2] text-gray-800 dark:text-gray-100">{p.body}</p>)}
           </div>
           {story.credit && <p className="mt-8 border-t border-gray-200 pt-3 text-center text-xs text-gray-400 dark:border-white/10">{story.credit}</p>}

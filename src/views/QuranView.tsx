@@ -80,7 +80,7 @@ export function QuranView() {
         </div>
         <div className="flex items-center gap-2 text-xs text-gray-400"><Radio size={14} className="text-primary-500" /> اضغط تشغيل لبدء الصوت مباشرة من الإنترنت</div>
         {currentAyah && (
-          <div className="rounded-xl bg-primary-50 p-3 dark:bg-primary-900/30">
+          <div className="sticky top-2 z-20 rounded-2xl border border-gold-300/50 bg-white/95 p-3 shadow-lg backdrop-blur dark:bg-primary-900/80">
             <audio ref={audioRef} className="h-9 w-full" controls preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setAudioError(true); setPlaying(false); }}>
               <track kind="captions" />
             </audio>
@@ -94,12 +94,12 @@ export function QuranView() {
       {error && !loading && <div className="card mb-4 flex items-center gap-2 text-sm text-warning-700 dark:text-warning-300"><WifiOff size={18} /> تعذر الاتصال بالمصدر الآن. جرّب مرة أخرى عند توفر الإنترنت.</div>}
       {surah && !loading && (
         <div className="space-y-3">
-          <div className="mb-2 flex items-center justify-between"><h3 className="font-bold text-gray-800 dark:text-gray-100">{currentName}</h3><span className="text-xs text-gray-400">{surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'}</span></div>
+          <div className="page-hero mb-3 text-center"><div className="relative z-10"><p className="text-[11px] text-gold-200">{surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · {surah.ayahs.length} آية</p><h3 className="gold-text mt-1 text-3xl font-extrabold">{currentName}</h3>{surahNumber !== 1 && surahNumber !== 9 && <p className="font-quran mt-3 text-lg text-gold-100">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>}</div></div>
           {surah.ayahs.map((ayah) => {
             const isActive = activeAyah === ayah.numberInSurah;
             return (
-              <div className={`card card-hover ${isActive ? 'ring-2 ring-primary-400' : ''}`} key={ayah.numberInSurah}>
-                <div className="mb-3 flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-50 text-xs font-bold text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">{ayah.numberInSurah}</span><p className="font-quran text-lg leading-loose text-gray-800 dark:text-gray-100">{ayah.text.replace(/^\uFEFF/, '')}</p></div>
+              <div className={`card ${isActive ? 'ring-2 ring-gold-400 bg-gold-50/80 dark:bg-gold-400/10' : ''}`} key={ayah.numberInSurah}>
+                <div className="mb-3 flex items-start gap-3"><span className="relative flex h-9 w-9 shrink-0 items-center justify-center text-[11px] font-extrabold text-gold-600 dark:text-gold-200"><svg viewBox="0 0 36 36" className="absolute inset-0" aria-hidden><path d="M18 1l4.5 4.2 6.1-.5 1 6.1 5 3.6-2.4 5.7 2.4 5.7-5 3.6-1 6.1-6.1-.5L18 35l-4.5-4.2-6.1.5-1-6.1-5-3.6 2.4-5.7L.4 14.3l5-3.6 1-6.1 6.1.5z" fill="none" stroke="#d1a53d" strokeWidth="1.4"/></svg><span className="relative">{ayah.numberInSurah}</span></span><p className="font-quran text-[1.35rem] leading-[2.3] text-gray-800 dark:text-gray-100">{ayah.text.replace(/^\uFEFF/, '')}</p></div>
                 <button type="button" onClick={() => toggleAyah(ayah.numberInSurah)} className="btn-primary w-full" aria-label={`${isActive && playing ? 'إيقاف' : 'تشغيل'} الآية ${ayah.numberInSurah}`}>
                   {isActive && playing ? <Pause size={17} /> : <Play size={17} />}
                   {isActive && playing ? 'إيقاف التلاوة' : 'تشغيل التلاوة'}
