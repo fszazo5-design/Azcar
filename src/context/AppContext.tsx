@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import type { Settings, TabKey } from '@/types';
+import { useState } from 'react';
+import type { AdhkarFilter, Settings, TabKey } from '@/types';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { defaultSettings, applyTheme, applyFontScale } from '@/lib/settings';
 import { scheduleNotification, cancelNotification, parseTimeString } from '@/lib/notifications';
@@ -10,13 +11,16 @@ interface AppContextValue {
   tab: TabKey;
   setTab: (t: TabKey) => void;
   toggleTheme: () => void;
+  adhkarFilter: AdhkarFilter;
+  setAdhkarFilter: (f: AdhkarFilter) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useLocalStorage<Settings>('nour-settings', defaultSettings);
-  const [tab, setTab] = useLocalStorage<TabKey>('nour-tab', 'adhkar');
+  const [tab, setTab] = useState<TabKey>('home');
+  const [adhkarFilter, setAdhkarFilter] = useState<AdhkarFilter>('morning');
 
   useEffect(() => {
     applyTheme(settings.theme);
@@ -72,8 +76,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [setSettings]);
 
   const value = useMemo(
-    () => ({ settings, updateSettings, tab, setTab, toggleTheme }),
-    [settings, updateSettings, tab, setTab, toggleTheme],
+    () => ({ settings, updateSettings, tab, setTab, toggleTheme, adhkarFilter, setAdhkarFilter }),
+    [settings, updateSettings, tab, setTab, toggleTheme, adhkarFilter, setAdhkarFilter],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

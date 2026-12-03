@@ -43,4 +43,5 @@ export interface Settings {
   eveningTime: string;
 }
 
-export type TabKey = 'quran' | 'adhkar' | 'duas' | 'library' | 'settings';
+export type TabKey = 'home' | 'quran' | 'adhkar' | 'duas' | 'library' | 'settings' | 'stories';
+export type AdhkarFilter = 'morning' | 'evening' | 'after_prayer';

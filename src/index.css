@@ -76,3 +76,11 @@
   -webkit-user-select: none;
   user-select: none;
 }
+
+.pattern {
+  background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,.35) 0 1.5px, transparent 2px),
+    linear-gradient(45deg, rgba(255,255,255,.10) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.10) 75%),
+    linear-gradient(-45deg, rgba(255,255,255,.10) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.10) 75%);
+  background-size: 28px 28px, 28px 28px, 28px 28px;
+}
+.tile { transition: transform .15s ease; content-visibility: auto; }

@@ -5,6 +5,7 @@ import { morningAdhkar, eveningAdhkar, afterPrayerAdhkar } from '@/data/adhkar';
 import { DhikrCard } from '@/components/DhikrCard';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { getAdhkar } from '@/lib/api';
+import { useApp } from '@/context/AppContext';
 
 type Filter = Exclude<DhikrCategory, 'after_prayer'> | 'after_prayer';
 const filters: { key: Filter; label: string; icon: typeof Sunrise }[] = [
@@ -14,7 +15,7 @@ const filters: { key: Filter; label: string; icon: typeof Sunrise }[] = [
 ];
 
 export function AdhkarView() {
-  const [filter, setFilter] = useLocalStorage<Filter>('nour-adhkar-filter', 'morning');
+  const { adhkarFilter: filter, setAdhkarFilter: setFilter } = useApp();
   const [counts] = useLocalStorage<Record<string, number>>('nour-counts', {});
   const [remoteAdhkar, setRemoteAdhkar] = useState<Partial<Record<'morning' | 'evening', Dhikr[]>>>({});
   const [loading, setLoading] = useState(false);
