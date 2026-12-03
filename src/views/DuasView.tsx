@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { GraduationCap, Plane, Wallet, CloudRain } from 'lucide-react';
+import { GraduationCap, Plane, Wallet, CloudRain, Heart } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 import { duas, duaCategories } from '@/data/duas';
 import { DuaCard } from '@/components/DuaCard';
 
@@ -17,9 +18,7 @@ export function DuasView() {
 
   return (
     <div className="px-4 py-4">
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
-        اختر الموقف المناسب لتجد الدعاء المناسب
-      </p>
+      <PageHero icon={Heart} title="الأدعية" hint="اختر الموقف المناسب لتجد الدعاء المناسب" />
 
       {/* Category cards */}
       <div className="mb-5 grid grid-cols-2 gap-3">
@@ -32,8 +31,8 @@ export function DuasView() {
               onClick={() => setActive(cat)}
               className={`flex items-center gap-3 rounded-2xl p-4 text-start transition-all active:scale-95 ${
                 isActive
-                  ? 'bg-primary-600 text-white shadow-lg shadow-primary-500/25'
-                  : 'bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-700'
+                  ? 'bg-gradient-to-br from-primary-500 to-primary-700 text-white shadow-lg shadow-primary-700/30 ring-1 ring-gold-300/50'
+                  : 'border border-gold-200/60 bg-white/90 dark:border-gold-300/15 dark:bg-white/[0.05]'
               }`}
             >
               <div

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Settings as SettingsIcon } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 import { Bell, Moon, Sun, Type, Clock, Vibrate, Info, ChevronLeft, RefreshCw, Download, Check } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
@@ -141,6 +143,7 @@ export function SettingsView() {
 
   return (
     <div className="px-4 py-4">
+      <PageHero icon={SettingsIcon} title="الإعدادات" hint="المظهر والتنبيهات وحجم الخط" />
       {/* Appearance */}
       <Section title="المظهر" icon={Sun}>
         <div className="mb-4 flex items-center justify-between">

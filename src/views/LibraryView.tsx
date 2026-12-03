@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Stethoscope, Lightbulb, HeartPulse, ScrollText } from 'lucide-react';
+import { Stethoscope, Lightbulb, HeartPulse, ScrollText, Library } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
 import { libraryCards, librarySections } from '@/data/library';
 import { InfoCard } from '@/components/InfoCard';
 import type { LibraryCard } from '@/types';
@@ -20,7 +21,7 @@ export function LibraryView() {
 
   return (
     <div className="px-4 py-4">
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">معلومات مختارة للتوعية، وليست بديلًا عن الطبيب أو المفتي.</p>
+      <PageHero icon={Library} title="المكتبة" hint="معلومات مختارة للتوعية، وليست بديلًا عن الطبيب أو المفتي." />
       {/* Section toggle */}
       <div className="mb-5 grid grid-cols-2 gap-2">
         {sections.map(({ key, label, icon: Icon, active: activeClass }) => {
@@ -32,7 +33,7 @@ export function LibraryView() {
               className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-xs font-medium transition-all active:scale-95 ${
                 active
                   ? activeClass
-                  : 'bg-white text-gray-600 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700'
+                  : 'border border-gold-200/60 bg-white/90 text-gray-600 dark:border-gold-300/15 dark:bg-white/[0.05] dark:text-gray-300'
               }`}
             >
               <Icon size={18} />

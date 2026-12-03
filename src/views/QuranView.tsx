@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, LoaderCircle, Pause, Play, Radio, RotateCcw, WifiOff } from 'lucide-react';
 import { bundledReciters, getReciters, getSurah, getSurahs, reciterAudioUrl, type Reciter, type SurahDetails, type SurahSummary } from '@/lib/api';
+import { PageHero } from '@/components/PageHero';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 
 export function QuranView() {
@@ -61,11 +62,7 @@ export function QuranView() {
 
   return (
     <div className="px-4 py-4">
-      <div className="mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-700 to-primary-950 p-5 text-white shadow-lg">
-        <div className="mb-2 flex items-center gap-2 text-primary-100"><BookOpen size={18} /><span className="text-sm">القرآن الكريم</span></div>
-        <h2 className="text-2xl font-bold">استمع وتدبّر</h2>
-        <p className="mt-1 text-sm text-primary-100">اختر السورة والقارئ ثم اضغط تشغيل بجوار الآية</p>
-      </div>
+      <PageHero icon={BookOpen} title="القرآن الكريم" hint="اختر السورة والقارئ ثم اضغط تشغيل بجوار الآية" />
 
       <div className="card mb-5 space-y-3">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">السورة</label>

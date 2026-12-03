@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Castle, Flame, Fish, Flower, Gem, Heart, LoaderCircle, Lightbulb, Moon, ScrollText, Shield, Ship, Sprout, Swords, Trees, Users, Waves, Wind, Compass, Landmark, Scale, CloudLightning, Crown, Mountain, Baby, WifiOff, type LucideIcon } from 'lucide-react';
 import { getStories, getStory, type StoryDetail, type StoryIndexItem } from '@/lib/api';
+import { PageHero } from '@/components/PageHero';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 
 const icons: Record<string, LucideIcon> = {
@@ -53,12 +54,12 @@ export function StoriesView() {
   if (open) return <StoryReader id={open} onBack={() => setOpen(null)} />;
   return (
     <div className="px-4 py-4">
-      <p className="mb-4 flex items-center gap-2 text-sm text-gray-500"><ScrollText size={16} className="text-primary-600" /> وقفات تدبّر مع قصص القرآن الكريم</p>
+      <PageHero icon={ScrollText} title="قصص القرآن" hint="وقفات تدبّر مع قصص القرآن الكريم" />
       <div className="grid grid-cols-2 gap-3">
         {(items ?? []).map((s, i) => {
           const Icon = icons[s.icon] ?? ScrollText;
           return (
-            <button key={s.id} onClick={() => setOpen(s.id)} className="flex flex-col items-start gap-2 rounded-2xl border border-gray-200/70 bg-white p-3 text-start shadow-sm active:scale-95 dark:border-white/10 dark:bg-gray-800/70">
+            <button key={s.id} onClick={() => setOpen(s.id)} className="flex flex-col items-start gap-2 rounded-3xl border border-gold-200/70 bg-white/95 p-3 text-start shadow-[0_8px_20px_-12px_rgba(8,61,44,.5)] active:scale-95 dark:border-gold-300/20 dark:bg-white/[0.05]">
               <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${tones[i % tones.length]} text-white`}><Icon size={22} /></span>
               <span className="text-[13px] font-bold leading-snug text-gray-800 dark:text-gray-100">{s.title}</span>
               <span className="text-[11px] text-gray-400">{s.sub}</span>
