@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Sunrise, Moon, AlarmClock, LoaderCircle, WifiOff } from 'lucide-react';
 import type { Dhikr, DhikrCategory } from '@/types';
-import { morningAdhkar, eveningAdhkar, afterPrayerAdhkar } from '@/data/adhkar';
+import { eveningAdhkar, afterPrayerAdhkar } from '@/data/adhkar';
+import { bundledMorning } from '@/lib/api';
 import { DhikrCard } from '@/components/DhikrCard';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { getAdhkar } from '@/lib/api';
@@ -30,7 +31,7 @@ export function AdhkarView() {
       .finally(() => setLoading(false));
   }, [filter, remoteAdhkar]);
 
-  const fallback = filter === 'morning' ? morningAdhkar : filter === 'evening' ? eveningAdhkar : afterPrayerAdhkar;
+  const fallback = filter === 'morning' ? bundledMorning : filter === 'evening' ? eveningAdhkar : afterPrayerAdhkar;
   const adhkar = (filter === 'after_prayer' ? fallback : remoteAdhkar[filter] ?? fallback) as Dhikr[];
   const total = adhkar.length;
   const done = adhkar.filter((d) => (counts[d.id] ?? 0) >= d.count).length;

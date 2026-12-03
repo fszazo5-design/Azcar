@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, LoaderCircle, Pause, Play, Radio, RotateCcw, WifiOff } from 'lucide-react';
-import { getAyahAudioUrl, getSurah, getSurahs, reciters, type SurahDetails, type SurahSummary } from '@/lib/api';
+import { bundledReciters, getReciters, getSurah, getSurahs, reciterAudioUrl, type Reciter, type SurahDetails, type SurahSummary } from '@/lib/api';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
 
 export function QuranView() {
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
   const [surahNumber, setSurahNumber] = useState(1);
-  const [reciter, setReciter] = useState('ar.alafasy');
+  const [reciterId, setReciterId] = useLocalStorage<string>('nour-reciter', 'alafasy');
+  const [reciters, setReciters] = useState<Reciter[]>(bundledReciters);
+  const reciter = reciters.find((r) => r.id === reciterId) ?? reciters[0];
   const [surah, setSurah] = useState<SurahDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -21,25 +24,27 @@ export function QuranView() {
       .finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => { void getReciters().then(setReciters); }, []);
+
   useEffect(() => {
     setLoading(true);
     setError(false);
     setActiveAyah(null);
     setPlaying(false);
-    getSurah(surahNumber, reciter)
+    getSurah(surahNumber, 'ar.alafasy')
       .then((details) => { setSurah(details); setAudioError(false); })
       .catch(() => { setSurah(null); setError(true); })
       .finally(() => setLoading(false));
-  }, [surahNumber, reciter]);
+  }, [surahNumber]);
 
   useEffect(() => {
     if (activeAyah === null || !surah || !audioRef.current) return;
     const player = audioRef.current;
     const ayah = surah.ayahs[activeAyah - 1];
-    player.src = ayah?.audio ?? getAyahAudioUrl(ayah?.number ?? activeAyah, reciter);
+    player.src = reciterAudioUrl(reciter, surahNumber, activeAyah, ayah.number);
     player.load();
     void player.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, [activeAyah, reciter, surah]);
+  }, [activeAyah, reciter, surah, surahNumber]);
 
   const currentName = surahs.find((item) => item.number === surahNumber)?.name ?? 'سورة الفاتحة';
   const currentAyah = activeAyah && surah ? surah.ayahs[activeAyah - 1] : null;
@@ -68,9 +73,14 @@ export function QuranView() {
           {surahs.map((item) => <option key={item.number} value={item.number}>{item.number}. {item.name} — {item.numberOfAyahs} آية</option>)}
         </select>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">القارئ</label>
-        <select className="input" value={reciter} onChange={(e) => setReciter(e.target.value)}>
-          {reciters.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
+        <div className="-mx-1 flex max-h-44 flex-wrap gap-2 overflow-y-auto px-1 py-1" role="radiogroup" aria-label="القارئ">
+          {reciters.map((item) => (
+            <button key={item.id} type="button" role="radio" aria-checked={item.id === reciter.id} onClick={() => setReciterId(item.id)}
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition active:scale-95 ${item.id === reciter.id ? 'bg-primary-600 text-white shadow' : 'bg-primary-50 text-primary-800 dark:bg-white/10 dark:text-primary-100'}`}>
+              {item.name}
+            </button>
+          ))}
+        </div>
         <div className="flex items-center gap-2 text-xs text-gray-400"><Radio size={14} className="text-primary-500" /> اضغط تشغيل لبدء الصوت مباشرة من الإنترنت</div>
         {currentAyah && (
           <div className="rounded-xl bg-primary-50 p-3 dark:bg-primary-900/30">

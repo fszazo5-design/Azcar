@@ -19,7 +19,10 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useLocalStorage<Settings>('nour-settings', defaultSettings);
-  const [tab, setTab] = useState<TabKey>('home');
+  const [tab, setTab] = useState<TabKey>(() => {
+    const h = window.location.hash.replace('#', '') as TabKey;
+    return ['quran', 'adhkar', 'duas', 'library', 'settings', 'stories'].includes(h) ? h : 'home';
+  });
   const [adhkarFilter, setAdhkarFilter] = useState<AdhkarFilter>('morning');
 
   useEffect(() => {

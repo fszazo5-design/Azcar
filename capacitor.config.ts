@@ -8,7 +8,11 @@ const config: CapacitorConfig = {
     CapacitorUpdater: {
       appId: 'com.nour.adhkar',
       defaultChannel: 'production',
-      autoUpdate: 'off',
+      // Self-hosted OTA: the update check goes to our Cloudflare Worker (no Capgo cloud account needed).
+      autoUpdate: 'atBackground',
+      updateUrl: 'https://noor-api.fszazo5.workers.dev/ota/updates',
+      statsUrl: '',
+      channelUrl: '',
       autoDeleteFailed: true,
       resetWhenUpdate: true,
     },

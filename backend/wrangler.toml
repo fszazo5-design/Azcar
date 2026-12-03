@@ -1,0 +1,13 @@
+name = "noor-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+GITHUB_REPO = "fszazo5-design/Azcar"
+OTA_TAG = "ota-latest"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noor-db"
+database_id = "f76bebb7-ea80-417c-8e4d-51ee070a4339"

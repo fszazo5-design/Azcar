@@ -1,18 +1,39 @@
 import type { Dhikr, DhikrCategory, LibraryCard } from '@/types';
+import reciterData from '@/data/reciters.json';
+import storiesIndex from '@/data/stories-index.json';
+import morningData from '@/data/morning.json';
 
 const QURAN_API = 'https://api.alquran.cloud/v1';
 const AUDIO_CDN = 'https://cdn.islamic.network/quran/audio/128';
 const ADHKAR_BASE = 'https://ahegazy.github.io/muslimKit/json';
 
-export const reciters = [
-  { id: 'ar.alafasy', name: 'مشاري راشد العفاسي' },
-  { id: 'ar.husary', name: 'محمود خليل الحصري' },
-  { id: 'ar.minshawi', name: 'محمد صديق المنشاوي' },
-  { id: 'ar.sudais', name: 'عبدالرحمن السديس' },
-  { id: 'ar.shuraim', name: 'سعود الشريم' },
-  { id: 'ar.abdulbasit', name: 'عبدالباسط عبدالصمد' },
-  { id: 'ar.ajamy', name: 'أحمد العجمي' },
-] as const;
+export const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://noor-api.fszazo5.workers.dev';
+const EVERYAYAH = 'https://everyayah.com/data';
+
+export interface Reciter { id: string; name: string; source: 'aq' | 'ea'; key: string }
+/** قائمة احتياطية مضمّنة، يستبدلها الخادم عند توفر الاتصال. */
+export const bundledReciters = reciterData as Reciter[];
+
+export async function getReciters(): Promise<Reciter[]> {
+  try {
+    const r = await getJson<{ data: Reciter[] }>(`${API_BASE}/api/reciters`);
+    return r.data.length ? r.data : bundledReciters;
+  } catch { return bundledReciters; }
+}
+
+export function reciterAudioUrl(reciter: Reciter, surah: number, ayahInSurah: number, globalAyah: number): string {
+  if (reciter.source === 'ea') return `${EVERYAYAH}/${reciter.key}/${String(surah).padStart(3, '0')}${String(ayahInSurah).padStart(3, '0')}.mp3`;
+  return getAyahAudioUrl(globalAyah, reciter.key);
+}
+
+export interface StoryIndexItem { id: string; title: string; sub: string; icon: string; paragraphs: number }
+export interface StoryDetail { id: string; title: string; sub: string; refs: string; credit?: string; paragraphs: { kind: 'text' | 'ayah'; body: string }[] }
+export async function getStories(): Promise<StoryIndexItem[]> {
+  try { return (await getJson<{ data: StoryIndexItem[] }>(`${API_BASE}/api/stories`)).data; } catch { return storiesIndex as StoryIndexItem[]; }
+}
+export async function getStory(id: string): Promise<StoryDetail> {
+  return (await getJson<{ data: StoryDetail }>(`${API_BASE}/api/stories/${id}`)).data;
+}
 
 export interface SurahSummary {
   number: number;
@@ -69,8 +90,17 @@ export async function getSurah(number: number, reciter = 'ar.alafasy'): Promise<
   };
 }
 
+export const bundledMorning: Dhikr[] = (morningData as Dhikr[]).map((d) => ({ ...d, category: 'morning' as const }));
+
 export async function getAdhkar(category: Exclude<DhikrCategory, 'after_prayer'>): Promise<Dhikr[]> {
-  const file = category === 'morning' ? 'azkar_sabah.json' : 'azkar_massa.json';
+  if (category === 'morning') {
+    try {
+      const r = await getJson<{ data: Dhikr[] }>(`${API_BASE}/api/adhkar/morning`);
+      if (r.data.length) return r.data.map((d) => ({ ...d, category: 'morning' as const }));
+    } catch { /* fall through to the bundled full set */ }
+    return bundledMorning;
+  }
+  const file = 'azkar_massa.json';
   const result = await getJson<AdhkarResponse>(`${ADHKAR_BASE}/${file}`);
   return result.content.map((item, index) => ({
     id: `api-${category}-${index}`,
