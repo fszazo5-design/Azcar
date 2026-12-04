@@ -56,12 +56,13 @@ export function StoriesView() {
       <PageHero icon={ScrollText} title="قصص القرآن" hint="وقفات تدبّر مع قصص القرآن الكريم" />
       <div className="grid grid-cols-2 gap-3">
         {(items ?? []).map((s, i) => {
-          const Icon = icons[s.icon] ?? ScrollText;
           return (
-            <button key={s.id} onClick={() => setOpen(s.id)} className="flex flex-col items-start gap-2 rounded-3xl border border-gold-200/70 bg-white/95 p-3 text-start shadow-[0_8px_20px_-12px_rgba(8,61,44,.5)] active:scale-95 dark:border-gold-300/20 dark:bg-white/[0.05]">
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${tones[i % tones.length]} text-white`}><Icon size={22} /></span>
-              <span className="text-[13px] font-bold leading-snug text-gray-800 dark:text-gray-100">{s.title}</span>
-              <span className="text-[11px] text-gray-400">{s.sub}</span>
+            <button key={s.id} onClick={() => setOpen(s.id)} className="relative block w-full active:scale-95 transition-transform" style={{ aspectRatio: '300 / 290' }}>
+              <img src={`/art/stories/${s.id}.svg`} alt="" aria-hidden loading="lazy" draggable={false} className="absolute inset-0 h-full w-full select-none" />
+              <span className="absolute inset-x-[10%] bottom-[13%] flex flex-col items-center text-center text-white">
+                <span className="text-[13px] font-extrabold leading-snug">{s.title}</span>
+                <span className="text-[11px] text-gold-100/90">{s.sub}</span>
+              </span>
             </button>
           );
         })}

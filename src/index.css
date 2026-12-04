@@ -22,13 +22,19 @@
 }
 
 @layer components {
+  /* البطاقة مرسومة: إطار SVG بظل مرسوم داخله، وليس حدودا وظلالا برمجية */
   .card {
-    @apply relative rounded-3xl border border-gold-200/60 bg-white/95 p-5 shadow-[0_6px_24px_-12px_rgba(8,61,44,0.35)] transition-all duration-300
-           dark:border-gold-300/15 dark:bg-white/[0.04];
+    @apply relative transition-transform duration-300;
+    border: solid transparent;
+    border-width: 16px 16px 22px 16px;
+    border-image: url('/art/frame-light.svg') 44 44 50 44 fill / 16px 16px 22px 16px stretch;
+    background: transparent;
+    padding: 0.35rem 0.5rem;
+    margin-inline: -0.25rem;
   }
-
+  .dark .card { border-image-source: url('/art/frame-dark.svg'); }
   .card-hover {
-    @apply hover:shadow-lg hover:-translate-y-0.5;
+    @apply hover:-translate-y-0.5;
   }
 
   .btn-primary {
