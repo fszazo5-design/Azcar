@@ -97,7 +97,7 @@ export function QuranView() {
   };
 
   return (
-    <div className="px-4 py-4">
+    <div className={`px-4 py-4 ${currentAyah ? "pb-40" : ""}`}>
       <PageHero icon={BookOpen} title="القرآن الكريم" hint="اختر السورة والقارئ ثم اضغط تشغيل بجوار الآية" />
 
       <div className="card mb-5 space-y-3">
@@ -120,7 +120,7 @@ export function QuranView() {
         </div>
         <div className="flex items-center gap-2 text-xs text-gray-400"><Radio size={14} className="text-primary-500" /> اضغط تشغيل لبدء الصوت مباشرة من الإنترنت</div>
         {currentAyah && (
-          <div className="sticky top-2 z-20 rounded-2xl border border-gold-300/50 bg-white/95 p-3 shadow-lg backdrop-blur dark:bg-primary-900/80">
+          <div className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-2xl rounded-2xl border border-gold-300/60 bg-white/95 p-3 shadow-2xl backdrop-blur dark:bg-primary-950/95">
             <audio ref={audioRef} className="h-9 w-full" controls preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={onEnded} onError={onAudioError}>
               <track kind="captions" />
             </audio>
