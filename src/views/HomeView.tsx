@@ -1,4 +1,4 @@
-import { BookOpenText, Heart, Library, Mic2, MoonStar, Settings, Sparkles, Sunrise, ScrollText, Sunset, type LucideIcon } from 'lucide-react';
+import { BookOpenText, Heart, Library, Mic2, Settings, Sparkles, Sunrise, ScrollText, Sunset, type LucideIcon } from 'lucide-react';
 import { ShootingCard } from '@/components/ShootingCard';
 import { useApp } from '@/context/AppContext';
 import { vibrateClick } from '@/lib/vibrate';
@@ -36,17 +36,16 @@ export function HomeView() {
   return (
     <div className="px-4 pb-10 pt-4">
       <ShootingCard />
-      <section className="relative mb-6 overflow-hidden rounded-[2rem] border border-gold-300/40 bg-gradient-to-br from-primary-700 via-primary-800 to-primary-950 p-6 text-white shadow-xl shadow-primary-900/30">
-        <div className="pattern pointer-events-none absolute inset-0 opacity-25" aria-hidden />
-        <div className="relative flex items-start justify-between">
+      <section className="relative -mx-2 mb-4 text-white" style={{ aspectRatio: '720 / 400' }}>
+        <img src="/art/hero-card.svg" alt="" aria-hidden className="absolute inset-0 h-full w-full select-none" draggable={false} />
+        <div className="absolute inset-0 flex flex-col justify-between px-[9%] pb-[15%] pt-[9%]">
           <div>
             <p className="text-sm text-gold-200">{greeting}</p>
-            <h2 className="mt-1 text-3xl font-extrabold">نور</h2>
-            <p className="mt-2 text-sm text-primary-100">{hijriDate()}</p>
+            <h2 className="gold-text mt-0.5 text-4xl font-extrabold leading-tight">نور</h2>
+            <p className="mt-1 text-xs text-primary-100">{hijriDate()}</p>
           </div>
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-gold-200 ring-1 ring-white/20"><MoonStar size={30} /></div>
+          <p className="font-quran text-[15px] leading-loose text-gold-100">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>
         </div>
-        <p className="font-quran relative mt-5 text-lg leading-loose text-gold-100">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>
       </section>
 
       <div className="ornament mb-4">الأقسام</div>
