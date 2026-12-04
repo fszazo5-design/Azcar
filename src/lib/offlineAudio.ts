@@ -77,7 +77,7 @@ export async function deleteSurah(rid: string, surah: number): Promise<void> {
 
 /** حزم القرآن الكامل: ملف لكل سورة بصيغة Opus أحادي 16kbps، تُنزَّل مرة واحدة وتُخزَّن آية بآية. */
 export const PACK_BASE = 'https://noor-app.fszazo5.workers.dev/pack';
-export const PACK_RECITERS: Record<string, { label: string; approxMb: number }> = { alafasy: { label: 'مشاري العفاسي', approxMb: 230 } };
+export const PACK_RECITERS: Record<string, { label: string; approxMb: number }> = { maher: { label: 'ماهر المعيقلي', approxMb: 157 }, alafasy: { label: 'مشاري العفاسي', approxMb: 230 } };
 
 export async function countAllSaved(rid: string): Promise<number> {
   try {

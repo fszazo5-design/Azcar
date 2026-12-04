@@ -8,7 +8,7 @@ import { useLocalStorage } from '@/hooks/useLocalStorage';
 export function QuranView() {
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
   const [surahNumber, setSurahNumber] = useState(1);
-  const [reciterId, setReciterId] = useLocalStorage<string>('nour-reciter', 'alafasy');
+  const [reciterId, setReciterId] = useLocalStorage<string>('nour-reciter', 'maher');
   const [reciters, setReciters] = useState<Reciter[]>(bundledReciters);
   const reciter = reciters.find((r) => r.id === reciterId) ?? reciters[0];
   const [surah, setSurah] = useState<SurahDetails | null>(null);
