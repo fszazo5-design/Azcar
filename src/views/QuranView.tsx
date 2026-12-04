@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ListMusic, LoaderCircle, Pause, Play, Radio, RotateCcw, SkipBack, SkipForward, Square, WifiOff } from 'lucide-react';
+import { BookOpen, ListMusic, LoaderCircle, Pause, Play, Radio, RotateCcw, SkipBack, SkipForward, Square, WifiOff, Download, Trash2, CheckCircle2 } from 'lucide-react';
 import { bundledReciters, getReciters, getSurah, getSurahs, reciterAudioUrl, type Reciter, type SurahDetails, type SurahSummary } from '@/lib/api';
 import { PageHero } from '@/components/PageHero';
+import { PACK_RECITERS, countAllSaved, deleteAll, downloadPack, countSaved, deleteSurah, downloadKey, downloadSurah, savedBlobUrl } from '@/lib/offlineAudio';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 
 export function QuranView() {
@@ -21,6 +22,35 @@ export function QuranView() {
   const continuousRef = useRef(continuous);
   continuousRef.current = continuous;
   const audioRef = useRef<HTMLAudioElement>(null);
+  const blobRef = useRef<string | null>(null);
+  const [saved, setSaved] = useState(0);
+  const [dlDone, setDlDone] = useState<number | null>(null);
+  const [dlError, setDlError] = useState(false);
+  const dlCtl = useRef<AbortController | null>(null);
+  const [packSaved, setPackSaved] = useState(0);
+  const [packDone, setPackDone] = useState<number | null>(null);
+  const [packError, setPackError] = useState(false);
+  const packCtl = useRef<AbortController | null>(null);
+  const packInfo = PACK_RECITERS[reciter.id];
+  useEffect(() => { setPackSaved(0); void countAllSaved(reciter.id).then(setPackSaved); }, [reciter.id]);
+  const startPack = async () => {
+    if (!surahs.length) return;
+    const ctl = new AbortController(); packCtl.current = ctl; setPackError(false); setPackDone(0);
+    try { await downloadPack(reciter.id, surahs.map((x) => x.numberOfAyahs), setPackDone, ctl.signal); }
+    catch (e) { if ((e as Error).name !== 'AbortError') setPackError(true); }
+    setPackDone(null); void countAllSaved(reciter.id).then(setPackSaved); refreshSaved();
+  };
+  const removePack = async () => { await deleteAll(reciter.id); setPackSaved(0); refreshSaved(); };
+  const refreshSaved = () => { void countSaved(reciter.id, surahNumber).then(setSaved); };
+  useEffect(() => { dlCtl.current?.abort(); setDlDone(null); setDlError(false); setSaved(0); refreshSaved(); }, [reciter.id, surahNumber]); // eslint-disable-line react-hooks/exhaustive-deps
+  const startDownload = async () => {
+    if (!surah) return;
+    const ctl = new AbortController(); dlCtl.current = ctl; setDlError(false); setDlDone(0);
+    try { await downloadSurah(reciter, surahNumber, surah.ayahs.length, setDlDone, ctl.signal); }
+    catch (e) { if ((e as Error).name !== 'AbortError') setDlError(true); }
+    setDlDone(null); refreshSaved();
+  };
+  const removeDownload = async () => { await deleteSurah(reciter.id, surahNumber); refreshSaved(); };
 
   useEffect(() => {
     getSurahs()
@@ -46,9 +76,16 @@ export function QuranView() {
     if (activeAyah === null || !surah || !audioRef.current) return;
     const player = audioRef.current;
     const ayah = surah.ayahs[activeAyah - 1];
-    player.src = reciterAudioUrl(reciter, surahNumber, activeAyah, ayah.number);
-    player.load();
-    void player.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    const remoteUrl = reciterAudioUrl(reciter, surahNumber, activeAyah, ayah.number);
+    let cancelled = false;
+    void savedBlobUrl(reciter.id, surahNumber, activeAyah).then((local) => {
+      if (cancelled) { if (local) URL.revokeObjectURL(local); return; }
+      if (blobRef.current) URL.revokeObjectURL(blobRef.current);
+      blobRef.current = local;
+      player.src = local ?? remoteUrl;
+      player.load();
+      void player.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    });
     // حمّل الآية التالية مسبقا ليكون الانتقال سلسا
     const nextAyah = surah.ayahs[activeAyah];
     if (nextAyah) {
@@ -65,6 +102,7 @@ export function QuranView() {
       navigator.mediaSession.setActionHandler('nexttrack', () => goNext());
       navigator.mediaSession.setActionHandler('previoustrack', () => goPrev());
     }
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeAyah, reciter, surah, surahNumber]);
 
@@ -118,6 +156,36 @@ export function QuranView() {
           <button type="button" onClick={() => { setAudioError(false); setActiveAyah(1); }} disabled={!surah} className="btn-primary flex-1"><ListMusic size={17} /> تشغيل السورة كاملة</button>
           <button type="button" role="switch" aria-checked={continuous} onClick={() => setContinuous(!continuous)} className={`rounded-full px-3 py-2 text-xs font-medium ${continuous ? 'bg-gold-100 text-gold-600 ring-1 ring-gold-300' : 'bg-primary-50 text-primary-800 dark:bg-white/10 dark:text-primary-100'}`}>متابعة تلقائية: {continuous ? 'تعمل' : 'متوقفة'}</button>
         </div>
+        {packInfo && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gold-300/60 px-3 py-2 text-xs" data-testid="pack-box">
+            {packDone !== null ? (
+              <><LoaderCircle size={15} className="animate-spin" /> <span>جارٍ تحميل القرآن كاملاً: سورة {packDone} / 114</span>
+                <button type="button" className="mr-auto rounded-full bg-primary-50 px-3 py-1 dark:bg-white/10" onClick={() => packCtl.current?.abort()}>إيقاف مؤقت</button></>
+            ) : packSaved >= 6236 ? (
+              <><CheckCircle2 size={15} className="text-primary-600" /> <span>القرآن كامل محفوظ بصوت {packInfo.label}</span>
+                <button type="button" className="mr-auto flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 dark:bg-white/10" onClick={() => void removePack()}><Trash2 size={13} /> حذف</button></>
+            ) : (
+              <><Download size={15} /> <span>القرآن كامل بدون إنترنت بصوت {packInfo.label} (حوالي {packInfo.approxMb} ميجا، يفضّل واي فاي){packSaved > 0 ? ' · محمّل جزء منه' : ''}</span>
+                <button type="button" className="mr-auto rounded-full bg-gold-500 px-3 py-1 font-medium text-white" onClick={() => void startPack()}>{packSaved > 0 ? 'أكمل التحميل' : 'تحميل القرآن كاملاً'}</button></>
+            )}
+            {packError && <span className="w-full text-red-600">توقف التحميل، تأكد من الإنترنت واضغط أكمل التحميل</span>}
+          </div>
+        )}
+        {surah && (downloadKey(reciter) ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-primary-50 px-3 py-2 text-xs dark:bg-white/10" data-testid="dl-box">
+            {dlDone !== null ? (
+              <><LoaderCircle size={15} className="animate-spin" /> <span>جارٍ التحميل {dlDone} / {surah.ayahs.length}</span>
+                <button type="button" className="mr-auto rounded-full bg-white px-3 py-1 dark:bg-white/10" onClick={() => dlCtl.current?.abort()}>إلغاء</button></>
+            ) : saved >= surah.ayahs.length ? (
+              <><CheckCircle2 size={15} className="text-primary-600" /> <span>محفوظة للاستماع بدون نت بصوت {reciter.name}</span>
+                <button type="button" className="mr-auto flex items-center gap-1 rounded-full bg-white px-3 py-1 dark:bg-white/10" onClick={() => void removeDownload()}><Trash2 size={13} /> حذف</button></>
+            ) : (
+              <><Download size={15} /> <span>{saved > 0 ? `محفوظ ${saved} من ${surah.ayahs.length} آية` : 'استمع بدون إنترنت'}</span>
+                <button type="button" className="mr-auto rounded-full bg-primary-600 px-3 py-1 font-medium text-white" onClick={() => void startDownload()}>{saved > 0 ? 'أكمل التحميل' : 'تحميل السورة بصوت هذا القارئ'}</button></>
+            )}
+            {dlError && <span className="w-full text-red-600">تعذّر التحميل، تأكد من الإنترنت وأعد المحاولة</span>}
+          </div>
+        ) : <p className="text-xs text-gray-400">هذا القارئ للتشغيل المباشر فقط. اختر قارئًا آخر للتحميل.</p>)}
         <div className="flex items-center gap-2 text-xs text-gray-400"><Radio size={14} className="text-primary-500" /> اضغط تشغيل لبدء الصوت مباشرة من الإنترنت</div>
         {currentAyah && (
           <div className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-2xl rounded-2xl border border-gold-300/60 bg-white/95 p-3 shadow-2xl backdrop-blur dark:bg-primary-950/95">
