@@ -1,4 +1,5 @@
 import { BookOpenText, Heart, Library, Mic2, Settings, Sparkles, Sunrise, ScrollText, Sunset, type LucideIcon } from 'lucide-react';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { ShootingCard } from '@/components/ShootingCard';
 import { useApp } from '@/context/AppContext';
 import { vibrateClick } from '@/lib/vibrate';
@@ -36,6 +37,7 @@ export function HomeView() {
   return (
     <div className="px-4 pb-10 pt-4">
       <ShootingCard />
+      <UpdateBanner />
       <section className="relative -mx-2 mb-4 text-white" style={{ aspectRatio: '720 / 400' }}>
         <img src="/art/hero-card.svg" alt="" aria-hidden className="absolute inset-0 h-full w-full select-none" draggable={false} />
         <div className="absolute inset-0 flex flex-col justify-between px-[9%] pb-[15%] pt-[9%]">

@@ -39,6 +39,10 @@ export default {
         const n = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM reciters) r, (SELECT COUNT(*) FROM adhkar) a, (SELECT COUNT(*) FROM stories) s').first();
         return json({ ok: true, reciters: n.r, adhkar: n.a, stories: n.s }, 200, 0);
       }
+      if (path === '/api/version') {
+        const c = await config(env);
+        return json({ code: Number(c.latest_code || 0), name: c.latest_name || '', apkUrl: c.apk_url || '', notes: c.notes || '' }, 200, 60);
+      }
       if (path === '/api/reciters') {
         const { results } = await env.DB.prepare('SELECT id, name, source, key FROM reciters ORDER BY ord').all();
         return json({ data: results });
