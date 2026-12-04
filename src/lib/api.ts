@@ -4,7 +4,6 @@ import storiesIndex from '@/data/stories-index.json';
 import morningData from '@/data/morning.json';
 
 const QURAN_API = 'https://api.alquran.cloud/v1';
-const AUDIO_CDN = 'https://cdn.islamic.network/quran/audio/128';
 const ADHKAR_BASE = 'https://ahegazy.github.io/muslimKit/json';
 
 export const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'https://noor-api.fszazo5.workers.dev';
@@ -23,7 +22,8 @@ export async function getReciters(): Promise<Reciter[]> {
 
 export function reciterAudioUrl(reciter: Reciter, surah: number, ayahInSurah: number, globalAyah: number): string {
   if (reciter.source === 'ea') return `${EVERYAYAH}/${reciter.key}/${String(surah).padStart(3, '0')}${String(ayahInSurah).padStart(3, '0')}.mp3`;
-  return getAyahAudioUrl(globalAyah, reciter.key);
+  const [key, br] = reciter.key.split('@');
+  return getAyahAudioUrl(globalAyah, key, br ? Number(br) : 128);
 }
 
 export interface StoryIndexItem { id: string; title: string; sub: string; icon: string; paragraphs: number }
@@ -70,8 +70,8 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 /** رابط CDN مباشر كحل احتياطي عندما لا يعيد المصدر رابط الصوت. */
-export function getAyahAudioUrl(ayahNumber: number, reciter: string): string {
-  return `${AUDIO_CDN}/${reciter}/${ayahNumber}.mp3`;
+export function getAyahAudioUrl(ayahNumber: number, reciter: string, bitrate = 128): string {
+  return `https://cdn.islamic.network/quran/audio/${bitrate}/${reciter}/${ayahNumber}.mp3`;
 }
 
 export async function getSurahs(): Promise<SurahSummary[]> {

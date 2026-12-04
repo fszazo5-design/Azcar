@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, LoaderCircle, Pause, Play, Radio, RotateCcw, WifiOff } from 'lucide-react';
+import { BookOpen, ListMusic, LoaderCircle, Pause, Play, Radio, RotateCcw, SkipBack, SkipForward, Square, WifiOff } from 'lucide-react';
 import { bundledReciters, getReciters, getSurah, getSurahs, reciterAudioUrl, type Reciter, type SurahDetails, type SurahSummary } from '@/lib/api';
 import { PageHero } from '@/components/PageHero';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -16,6 +16,10 @@ export function QuranView() {
   const [activeAyah, setActiveAyah] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [continuous, setContinuous] = useLocalStorage<boolean>('nour-continuous', true);
+  const preloadRef = useRef<HTMLAudioElement | null>(null);
+  const continuousRef = useRef(continuous);
+  continuousRef.current = continuous;
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
@@ -45,10 +49,42 @@ export function QuranView() {
     player.src = reciterAudioUrl(reciter, surahNumber, activeAyah, ayah.number);
     player.load();
     void player.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    // حمّل الآية التالية مسبقا ليكون الانتقال سلسا
+    const nextAyah = surah.ayahs[activeAyah];
+    if (nextAyah) {
+      if (!preloadRef.current) preloadRef.current = new Audio();
+      preloadRef.current.preload = 'auto';
+      preloadRef.current.src = reciterAudioUrl(reciter, surahNumber, activeAyah + 1, nextAyah.number);
+    }
+    document.getElementById(`ayah-${activeAyah}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if ('mediaSession' in navigator) {
+      const name = surahs.find((item) => item.number === surahNumber)?.name ?? '';
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${name} - آية ${activeAyah}`, artist: reciter.name, album: 'نور' });
+      navigator.mediaSession.setActionHandler('play', () => { void audioRef.current?.play(); });
+      navigator.mediaSession.setActionHandler('pause', () => { audioRef.current?.pause(); });
+      navigator.mediaSession.setActionHandler('nexttrack', () => goNext());
+      navigator.mediaSession.setActionHandler('previoustrack', () => goPrev());
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeAyah, reciter, surah, surahNumber]);
 
   const currentName = surahs.find((item) => item.number === surahNumber)?.name ?? 'سورة الفاتحة';
   const currentAyah = activeAyah && surah ? surah.ayahs[activeAyah - 1] : null;
+
+  const total = surah?.ayahs.length ?? 0;
+  const goNext = () => setActiveAyah((cur) => (cur && cur < total ? cur + 1 : cur));
+  const goPrev = () => setActiveAyah((cur) => (cur && cur > 1 ? cur - 1 : cur));
+  const stopAll = () => { audioRef.current?.pause(); setPlaying(false); setActiveAyah(null); };
+  const onEnded = () => {
+    if (continuousRef.current && activeAyah && activeAyah < total) setActiveAyah(activeAyah + 1);
+    else setPlaying(false);
+  };
+  const onAudioError = () => {
+    setPlaying(false);
+    // تخطَّ آية تعذر تحميلها أثناء التشغيل المتتابع بدل التوقف
+    if (continuousRef.current && activeAyah && activeAyah < total) { setActiveAyah(activeAyah + 1); return; }
+    setAudioError(true);
+  };
 
   const toggleAyah = (ayahNumber: number) => {
     if (activeAyah === ayahNumber && audioRef.current) {
@@ -78,13 +114,25 @@ export function QuranView() {
             </button>
           ))}
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => { setAudioError(false); setActiveAyah(1); }} disabled={!surah} className="btn-primary flex-1"><ListMusic size={17} /> تشغيل السورة كاملة</button>
+          <button type="button" role="switch" aria-checked={continuous} onClick={() => setContinuous(!continuous)} className={`rounded-full px-3 py-2 text-xs font-medium ${continuous ? 'bg-gold-100 text-gold-600 ring-1 ring-gold-300' : 'bg-primary-50 text-primary-800 dark:bg-white/10 dark:text-primary-100'}`}>متابعة تلقائية: {continuous ? 'تعمل' : 'متوقفة'}</button>
+        </div>
         <div className="flex items-center gap-2 text-xs text-gray-400"><Radio size={14} className="text-primary-500" /> اضغط تشغيل لبدء الصوت مباشرة من الإنترنت</div>
         {currentAyah && (
           <div className="sticky top-2 z-20 rounded-2xl border border-gold-300/50 bg-white/95 p-3 shadow-lg backdrop-blur dark:bg-primary-900/80">
-            <audio ref={audioRef} className="h-9 w-full" controls preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setAudioError(true); setPlaying(false); }}>
+            <audio ref={audioRef} className="h-9 w-full" controls preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={onEnded} onError={onAudioError}>
               <track kind="captions" />
             </audio>
-            <p className="mt-2 text-xs text-gray-500 dark:text-gray-300">الآية رقم {activeAyah}{playing ? ' — قيد التشغيل' : ''}</p>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="text-xs text-gray-500 dark:text-gray-300">الآية {activeAyah} من {total}{playing ? ' — قيد التشغيل' : ''}</p>
+              <div className="flex items-center gap-1">
+                <button type="button" onClick={goPrev} className="icon-btn bg-primary-50 text-primary-700 dark:bg-white/10 dark:text-primary-100" aria-label="الآية السابقة"><SkipForward size={16} /></button>
+                <button type="button" onClick={() => toggleAyah(activeAyah!)} className="icon-btn bg-primary-600 text-white" aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+                <button type="button" onClick={goNext} className="icon-btn bg-primary-50 text-primary-700 dark:bg-white/10 dark:text-primary-100" aria-label="الآية التالية"><SkipBack size={16} /></button>
+                <button type="button" onClick={stopAll} className="icon-btn bg-primary-50 text-primary-700 dark:bg-white/10 dark:text-primary-100" aria-label="إيقاف"><Square size={16} /></button>
+              </div>
+            </div>
           </div>
         )}
         {audioError && <p className="text-xs text-error-600 dark:text-error-300">تعذر تشغيل هذا المقطع. تحقق من الإنترنت ثم جرّب مرة أخرى.</p>}
@@ -98,7 +146,7 @@ export function QuranView() {
           {surah.ayahs.map((ayah) => {
             const isActive = activeAyah === ayah.numberInSurah;
             return (
-              <div className={`card ${isActive ? 'ring-2 ring-gold-400 bg-gold-50/80 dark:bg-gold-400/10' : ''}`} key={ayah.numberInSurah}>
+              <div id={`ayah-${ayah.numberInSurah}`} className={`card ${isActive ? 'ring-2 ring-gold-400 bg-gold-50/80 dark:bg-gold-400/10' : ''}`} key={ayah.numberInSurah}>
                 <div className="mb-3 flex items-start gap-3"><span className="relative flex h-9 w-9 shrink-0 items-center justify-center text-[11px] font-extrabold text-gold-600 dark:text-gold-200"><svg viewBox="0 0 36 36" className="absolute inset-0" aria-hidden><path d="M18 1l4.5 4.2 6.1-.5 1 6.1 5 3.6-2.4 5.7 2.4 5.7-5 3.6-1 6.1-6.1-.5L18 35l-4.5-4.2-6.1.5-1-6.1-5-3.6 2.4-5.7L.4 14.3l5-3.6 1-6.1 6.1.5z" fill="none" stroke="#d1a53d" strokeWidth="1.4"/></svg><span className="relative">{ayah.numberInSurah}</span></span><p className="font-quran text-[1.35rem] leading-[2.3] text-gray-800 dark:text-gray-100">{ayah.text.replace(/^\uFEFF/, '')}</p></div>
                 <button type="button" onClick={() => toggleAyah(ayah.numberInSurah)} className="btn-primary w-full" aria-label={`${isActive && playing ? 'إيقاف' : 'تشغيل'} الآية ${ayah.numberInSurah}`}>
                   {isActive && playing ? <Pause size={17} /> : <Play size={17} />}

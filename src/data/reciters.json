@@ -1,1 +1,170 @@
-[{"id":"alafasy","name":"مشاري راشد العفاسي","source":"aq","key":"ar.alafasy"},{"id":"husary","name":"محمود خليل الحصري","source":"aq","key":"ar.husary"},{"id":"husary-mujawwad","name":"الحصري (المجوّد)","source":"aq","key":"ar.husarymujawwad"},{"id":"husary-muallim","name":"الحصري (المعلّم)","source":"ea","key":"Husary_Muallim_128kbps"},{"id":"minshawi","name":"محمد صديق المنشاوي (مرتّل)","source":"ea","key":"Minshawy_Murattal_128kbps"},{"id":"minshawi-mujawwad","name":"المنشاوي (المجوّد)","source":"ea","key":"Minshawy_Mujawwad_192kbps"},{"id":"abdulbasit","name":"عبدالباسط عبدالصمد (مرتّل)","source":"aq","key":"ar.abdulsamad"},{"id":"abdulbasit-mujawwad","name":"عبدالباسط عبدالصمد (المجوّد)","source":"ea","key":"Abdul_Basit_Mujawwad_128kbps"},{"id":"tablawi","name":"محمد محمود الطبلاوي","source":"ea","key":"Mohammad_al_Tablaway_128kbps"},{"id":"sudais","name":"عبدالرحمن السديس","source":"aq","key":"ar.abdurrahmaansudais"},{"id":"shuraim","name":"سعود الشريم","source":"aq","key":"ar.saoodshuraym"},{"id":"maher","name":"ماهر المعيقلي","source":"aq","key":"ar.mahermuaiqly"},{"id":"hudhaify","name":"علي الحذيفي","source":"aq","key":"ar.hudhaify"},{"id":"shaatree","name":"أبو بكر الشاطري","source":"aq","key":"ar.shaatree"},{"id":"ajamy","name":"أحمد العجمي","source":"aq","key":"ar.ahmedajamy"},{"id":"basfar","name":"عبدالله بصفر","source":"aq","key":"ar.abdullahbasfar"},{"id":"rifai","name":"هاني الرفاعي","source":"aq","key":"ar.hanirifai"},{"id":"ayyoub","name":"محمد أيوب","source":"aq","key":"ar.muhammadayyoub"},{"id":"jibreel","name":"محمد جبريل","source":"aq","key":"ar.muhammadjibreel"},{"id":"akhdar","name":"إبراهيم الأخضر","source":"aq","key":"ar.ibrahimakhbar"},{"id":"aymanswoaid","name":"أيمن سويد","source":"aq","key":"ar.aymanswoaid"},{"id":"dussary","name":"ياسر الدوسري","source":"ea","key":"Yasser_Ad-Dussary_128kbps"},{"id":"qatami","name":"ناصر القطامي","source":"ea","key":"Nasser_Alqatami_128kbps"},{"id":"budair","name":"صلاح البدير","source":"ea","key":"Salah_Al_Budair_128kbps"},{"id":"qahtani","name":"خالد القحطاني","source":"ea","key":"Khaalid_Abdullaah_al-Qahtaanee_192kbps"},{"id":"neana","name":"أحمد نعينع","source":"ea","key":"Ahmed_Neana_128kbps"},{"id":"suesy","name":"علي حجاج السويسي","source":"ea","key":"Ali_Hajjaj_AlSuesy_128kbps"},{"id":"abbad","name":"فارس عباد","source":"ea","key":"Fares_Abbad_64kbps"}]
+[
+ {
+  "id": "alafasy",
+  "name": "مشاري راشد العفاسي",
+  "source": "aq",
+  "key": "ar.alafasy"
+ },
+ {
+  "id": "husary",
+  "name": "محمود خليل الحصري",
+  "source": "aq",
+  "key": "ar.husary"
+ },
+ {
+  "id": "husary-mujawwad",
+  "name": "الحصري (المجوّد)",
+  "source": "aq",
+  "key": "ar.husarymujawwad"
+ },
+ {
+  "id": "husary-muallim",
+  "name": "الحصري (المعلّم)",
+  "source": "ea",
+  "key": "Husary_Muallim_128kbps"
+ },
+ {
+  "id": "minshawi",
+  "name": "محمد صديق المنشاوي (مرتّل)",
+  "source": "ea",
+  "key": "Minshawy_Murattal_128kbps"
+ },
+ {
+  "id": "minshawi-mujawwad",
+  "name": "المنشاوي (المجوّد)",
+  "source": "ea",
+  "key": "Minshawy_Mujawwad_192kbps"
+ },
+ {
+  "id": "abdulbasit",
+  "name": "عبدالباسط عبدالصمد (مرتّل)",
+  "source": "aq",
+  "key": "ar.abdulsamad@64"
+ },
+ {
+  "id": "abdulbasit-mujawwad",
+  "name": "عبدالباسط عبدالصمد (المجوّد)",
+  "source": "ea",
+  "key": "Abdul_Basit_Mujawwad_128kbps"
+ },
+ {
+  "id": "tablawi",
+  "name": "محمد محمود الطبلاوي",
+  "source": "ea",
+  "key": "Mohammad_al_Tablaway_128kbps"
+ },
+ {
+  "id": "sudais",
+  "name": "عبدالرحمن السديس",
+  "source": "aq",
+  "key": "ar.abdurrahmaansudais@64"
+ },
+ {
+  "id": "shuraim",
+  "name": "سعود الشريم",
+  "source": "aq",
+  "key": "ar.saoodshuraym@64"
+ },
+ {
+  "id": "maher",
+  "name": "ماهر المعيقلي",
+  "source": "aq",
+  "key": "ar.mahermuaiqly"
+ },
+ {
+  "id": "hudhaify",
+  "name": "علي الحذيفي",
+  "source": "aq",
+  "key": "ar.hudhaify"
+ },
+ {
+  "id": "shaatree",
+  "name": "أبو بكر الشاطري",
+  "source": "aq",
+  "key": "ar.shaatree"
+ },
+ {
+  "id": "ajamy",
+  "name": "أحمد العجمي",
+  "source": "aq",
+  "key": "ar.ahmedajamy"
+ },
+ {
+  "id": "basfar",
+  "name": "عبدالله بصفر",
+  "source": "aq",
+  "key": "ar.abdullahbasfar@64"
+ },
+ {
+  "id": "rifai",
+  "name": "هاني الرفاعي",
+  "source": "aq",
+  "key": "ar.hanirifai@64"
+ },
+ {
+  "id": "ayyoub",
+  "name": "محمد أيوب",
+  "source": "aq",
+  "key": "ar.muhammadayyoub"
+ },
+ {
+  "id": "jibreel",
+  "name": "محمد جبريل",
+  "source": "aq",
+  "key": "ar.muhammadjibreel"
+ },
+ {
+  "id": "akhdar",
+  "name": "إبراهيم الأخضر",
+  "source": "ea",
+  "key": "Ibrahim_Akhdar_32kbps"
+ },
+ {
+  "id": "aymanswoaid",
+  "name": "أيمن سويد",
+  "source": "aq",
+  "key": "ar.aymanswoaid@64"
+ },
+ {
+  "id": "dussary",
+  "name": "ياسر الدوسري",
+  "source": "ea",
+  "key": "Yasser_Ad-Dussary_128kbps"
+ },
+ {
+  "id": "qatami",
+  "name": "ناصر القطامي",
+  "source": "ea",
+  "key": "Nasser_Alqatami_128kbps"
+ },
+ {
+  "id": "budair",
+  "name": "صلاح البدير",
+  "source": "ea",
+  "key": "Salah_Al_Budair_128kbps"
+ },
+ {
+  "id": "qahtani",
+  "name": "خالد القحطاني",
+  "source": "ea",
+  "key": "Khaalid_Abdullaah_al-Qahtaanee_192kbps"
+ },
+ {
+  "id": "neana",
+  "name": "أحمد نعينع",
+  "source": "ea",
+  "key": "Ahmed_Neana_128kbps"
+ },
+ {
+  "id": "suesy",
+  "name": "علي حجاج السويسي",
+  "source": "ea",
+  "key": "Ali_Hajjaj_AlSuesy_128kbps"
+ },
+ {
+  "id": "abbad",
+  "name": "فارس عباد",
+  "source": "ea",
+  "key": "Fares_Abbad_64kbps"
+ }
+]
