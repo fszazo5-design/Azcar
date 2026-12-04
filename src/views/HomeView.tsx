@@ -43,7 +43,7 @@ export function HomeView() {
         <div className="absolute inset-0 flex flex-col justify-between px-[9%] pb-[15%] pt-[9%]">
           <div>
             <p className="text-sm text-gold-200">{greeting}</p>
-            <h2 className="gold-text mt-0.5 text-4xl font-extrabold leading-tight">نور</h2>
+            <h2 className="gold-text mt-0.5 text-4xl font-extrabold leading-tight">بصيرتي</h2>
             <p className="mt-1 text-xs text-primary-100">{hijriDate()}</p>
           </div>
           <p className="font-quran text-[15px] leading-loose text-gold-100">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>

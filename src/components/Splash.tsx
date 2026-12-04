@@ -25,7 +25,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         <path d="M77 24c-22 6-35 29-29 51 5 20 25 33 46 28-8 9-20 14-33 12-25-3-43-26-39-51 4-24 27-42 52-40 1 0 2 0 3 0Z" fill="#fff" />
         <path d="m91 31 4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#fde68a" />
       </svg>
-      <h1 className="gold-text relative mt-5 text-6xl font-extrabold" style={{ animation: 'riseIn .7s 1.3s both' }}>نور</h1>
+      <h1 className="gold-text relative mt-5 text-6xl font-extrabold" style={{ animation: 'riseIn .7s 1.3s both' }}>بصيرتي</h1>
       <p className="relative mt-2 text-sm text-primary-100" style={{ animation: 'riseIn .7s 1.55s both' }}>أذكار وقرآن وطمأنينة</p>
       <p className="font-quran relative mt-10 px-8 text-center text-lg text-gold-100" style={{ animation: 'riseIn .7s 1.9s both' }}>﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</p>
     </div>

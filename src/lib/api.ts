@@ -2,6 +2,9 @@ import type { Dhikr, DhikrCategory, LibraryCard } from '@/types';
 import reciterData from '@/data/reciters.json';
 import storiesIndex from '@/data/stories-index.json';
 import morningData from '@/data/morning.json';
+import quranText from '@/data/quran-text.json';
+import storiesFull from '@/data/stories-full.json';
+import eveningData from '@/data/evening.json';
 
 const QURAN_API = 'https://api.alquran.cloud/v1';
 const ADHKAR_BASE = 'https://ahegazy.github.io/muslimKit/json';
@@ -32,7 +35,11 @@ export async function getStories(): Promise<StoryIndexItem[]> {
   try { return (await getJson<{ data: StoryIndexItem[] }>(`${API_BASE}/api/stories`)).data; } catch { return storiesIndex as StoryIndexItem[]; }
 }
 export async function getStory(id: string): Promise<StoryDetail> {
-  return (await getJson<{ data: StoryDetail }>(`${API_BASE}/api/stories/${id}`)).data;
+  try { return (await getJson<{ data: StoryDetail }>(`${API_BASE}/api/stories/${id}`)).data; } catch {
+    const local = (storiesFull as unknown as Record<string, StoryDetail>)[id];
+    if (local) return local;
+    throw new Error('story unavailable offline');
+  }
 }
 
 export interface SurahSummary {
@@ -74,13 +81,22 @@ export function getAyahAudioUrl(ayahNumber: number, reciter: string, bitrate = 1
   return `https://cdn.islamic.network/quran/audio/${bitrate}/${reciter}/${ayahNumber}.mp3`;
 }
 
+interface BundledSurah extends SurahSummary { ayahs: [number, string][] }
+
 export async function getSurahs(): Promise<SurahSummary[]> {
-  const result = await getJson<{ data: SurahSummary[] }>(`${QURAN_API}/surah`);
-  return result.data;
+  try { return (await getJson<{ data: SurahSummary[] }>(`${QURAN_API}/surah`)).data; } catch {
+    return (quranText as BundledSurah[]).map(({ ayahs: _a, ...rest }) => rest);
+  }
 }
 
 export async function getSurah(number: number, reciter = 'ar.alafasy'): Promise<SurahDetails> {
-  const result = await getJson<{ data: SurahDetails }>(`${QURAN_API}/surah/${number}/${reciter}`);
+  let result: { data: SurahDetails };
+  try { result = await getJson<{ data: SurahDetails }>(`${QURAN_API}/surah/${number}/${reciter}`); } catch {
+    const b = (quranText as BundledSurah[])[number - 1];
+    if (!b) throw new Error('surah unavailable offline');
+    return { number: b.number, name: b.name, englishName: b.englishName, numberOfAyahs: b.numberOfAyahs, revelationType: b.revelationType,
+      ayahs: b.ayahs.map(([n, text], i) => ({ number: n, numberInSurah: i + 1, text, audio: getAyahAudioUrl(n, reciter) })) };
+  }
   return {
     ...result.data,
     ayahs: result.data.ayahs.map((ayah) => ({
@@ -101,7 +117,10 @@ export async function getAdhkar(category: Exclude<DhikrCategory, 'after_prayer'>
     return bundledMorning;
   }
   const file = 'azkar_massa.json';
-  const result = await getJson<AdhkarResponse>(`${ADHKAR_BASE}/${file}`);
+  let result: AdhkarResponse;
+  try { result = await getJson<AdhkarResponse>(`${ADHKAR_BASE}/${file}`); } catch {
+    return (eveningData as { id: string; text: string; count: number; virtue?: string; source: string }[]).map((d) => ({ ...d, category }));
+  }
   return result.content.map((item, index) => ({
     id: `api-${category}-${index}`,
     category,

@@ -59,7 +59,7 @@ export function QuranView() {
     document.getElementById(`ayah-${activeAyah}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     if ('mediaSession' in navigator) {
       const name = surahs.find((item) => item.number === surahNumber)?.name ?? '';
-      navigator.mediaSession.metadata = new MediaMetadata({ title: `${name} - آية ${activeAyah}`, artist: reciter.name, album: 'نور' });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${name} - آية ${activeAyah}`, artist: reciter.name, album: 'بصيرتي' });
       navigator.mediaSession.setActionHandler('play', () => { void audioRef.current?.play(); });
       navigator.mediaSession.setActionHandler('pause', () => { audioRef.current?.pause(); });
       navigator.mediaSession.setActionHandler('nexttrack', () => goNext());

@@ -3,7 +3,7 @@ import { useApp } from '@/context/AppContext';
 import type { TabKey } from '@/types';
 
 const titles: Record<TabKey, string> = {
-  home: 'نور', quran: 'القرآن الكريم', adhkar: 'الأذكار', duas: 'الأدعية',
+  home: 'بصيرتي', quran: 'القرآن الكريم', adhkar: 'الأذكار', duas: 'الأدعية',
   library: 'المكتبة', settings: 'الإعدادات', stories: 'قصص القرآن',
 };
 
